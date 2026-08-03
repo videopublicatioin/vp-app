@@ -1,0 +1,53 @@
+{
+  "name": "vp-app",
+  "version": "2.1.1",
+  "private": true,
+  "scripts": {
+    "dev": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 next dev --turbopack",
+    "dev:mobile": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 next dev --turbopack -H 0.0.0.0 -p 3000",
+    "dev:https": "next dev --turbopack -H 0.0.0.0 -p 3000 --experimental-https --experimental-https-key ./certs/local-dev.key --experimental-https-cert ./certs/local-dev.crt",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@ducanh2912/next-pwa": "^10.2.9",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.89.0",
+    "@tanstack/query-async-storage-persister": "^5.90.21",
+    "@tanstack/query-sync-storage-persister": "^5.90.20",
+    "@tanstack/react-query": "^5.90.18",
+    "@tanstack/react-query-devtools": "^5.91.2",
+    "@tanstack/react-query-persist-client": "^5.90.20",
+    "date-fns": "^4.1.0",
+    "dotenv": "^17.2.3",
+    "firebase": "^12.7.0",
+    "firebase-admin": "^13.6.0",
+    "framer-motion": "^12.26.2",
+    "html5-qrcode": "^2.3.8",
+    "idb-keyval": "^6.2.2",
+    "jspdf": "^4.0.0",
+    "lucide-react": "^0.562.0",
+    "next": "^16.0.7",
+    "nodemailer": "^8.0.4",
+    "qrcode": "^1.5.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/jspdf": "^2.0.0",
+    "@types/node": "^20",
+    "@types/nodemailer": "^7.0.11",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
+    "eslint": "^9",
+    "eslint-config-next": "^16.0.7",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

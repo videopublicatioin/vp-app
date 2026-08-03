@@ -1,0 +1,867 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Force Tailwind to scan ALL app source. The oxide scanner on Vercel's Linux
+   build intermittently drops classes from large files (ShootPlanner.tsx, and
+   now inventory/page.tsx) — arbitrary values like grid-cols-[…], max-h-[22rem],
+   sm:w-… vanished in prod while working in local Windows builds. An explicit
+   @source glob makes detection deterministic across platforms. */
+@source "../**/*.{ts,tsx}";
+
+/* ShootPlanner palette — defined as CSS variables instead of Tailwind classes
+   so production builds cannot strip them via content-scan / oxide bugs.
+   Light mode values on :root, dark mode overrides on .dark.
+   Each shoot picks an index 0-5 and binds these to inline style. */
+:root {
+  --planner-0-border: #3b82f6; --planner-0-bg: #eff6ff; --planner-0-text: #172554;
+  --planner-1-border: #10b981; --planner-1-bg: #ecfdf5; --planner-1-text: #022c22;
+  --planner-2-border: #f59e0b; --planner-2-bg: #fffbeb; --planner-2-text: #451a03;
+  --planner-3-border: #f43f5e; --planner-3-bg: #fff1f2; --planner-3-text: #4c0519;
+  --planner-4-border: #06b6d4; --planner-4-bg: #ecfeff; --planner-4-text: #083344;
+  --planner-5-border: #8b5cf6; --planner-5-bg: #f5f3ff; --planner-5-text: #2e1065;
+}
+.dark {
+  --planner-0-bg: #172554; --planner-0-text: #dbeafe;
+  --planner-1-bg: #022c22; --planner-1-text: #d1fae5;
+  --planner-2-bg: #451a03; --planner-2-text: #fef3c7;
+  --planner-3-bg: #4c0519; --planner-3-text: #ffe4e6;
+  --planner-4-bg: #083344; --planner-4-text: #cffafe;
+  --planner-5-bg: #2e1065; --planner-5-text: #ede9fe;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  --animate-slide-up: slide-up 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  --animate-scale-in: scale-in 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes accordion-down {
+    from {
+      height: 0
+    }
+
+    to {
+      height: var(--radix-accordion-content-height)
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height)
+    }
+
+    to {
+      height: 0
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-up {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(0px);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+
+    100% {
+      transform: translateY(0px);
+    }
+  }
+}
+
+:root {
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  --nav-bg: rgba(255, 255, 255, 0.8);
+  --nav-border: #e5e5ea;
+  --primary: #34c759;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f5f5f7;
+  --muted-foreground: #86868b;
+  --accent: #f5f5f7;
+  --accent-foreground: #1d1d1f;
+  --destructive: #ff3b30;
+  --destructive-foreground: #ffffff;
+  --success: #34c759;
+  --success-foreground: #ffffff;
+  --warning: #ffcc00;
+  --warning-foreground: #000000;
+  --orange: #ff9500;
+  --orange-foreground: #ffffff;
+  --border: #d2d2d7;
+  --input: #d2d2d7;
+  --ring: #34c759;
+  --radius: 1.125rem;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --app-viewport-height: 100dvh;
+  --mobile-header-height: calc(44px + env(safe-area-inset-top, 0px));
+  --mobile-tab-height: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+  /* Subtle grain texture for matte finish */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* Dark Mode Overrides */
+.dark {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --nav-bg: rgba(28, 28, 30, 0.9);
+  --nav-border: #2c2c2e;
+  --secondary: #1c1c1e;
+  --secondary-foreground: #ffffff;
+  --muted: #1c1c1e;
+  --muted-foreground: #98989d;
+  --accent: #1c1c1e;
+  --accent-foreground: #ffffff;
+  --border: #38383a;
+  --input: #38383a;
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+  --popover: #1c1c1e;
+  --popover-foreground: #f5f5f7;
+
+  /* Update background pattern for dark mode */
+  background-color: #000000;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+
+  /* Component Overrides */
+  select option {
+    background-color: #1c1c1e;
+    color: #f5f5f7;
+  }
+  
+  .card-apple,
+  .card-matte {
+    background-color: #1c1c1e;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+
+  .glass {
+    background: rgba(28, 28, 30, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .list-item-native {
+    background: #1c1c1e;
+  }
+
+  .list-item-native:active {
+    background-color: #2c2c2e;
+  }
+
+  .list-item-native::after {
+    background-color: #38383a;
+  }
+
+  .grouped-container {
+    background: #1c1c1e;
+  }
+
+  .search-bar-ios {
+    background-color: rgba(118, 118, 128, 0.24);
+  }
+
+  .search-bar-ios input {
+    color: #ffffff;
+  }
+
+  .search-bar-ios input::placeholder {
+    color: #98989d;
+  }
+
+  .segmented-control {
+    background-color: rgba(118, 118, 128, 0.24);
+  }
+
+  .segmented-control-item {
+    color: #ffffff;
+  }
+
+  .segmented-control-item.active {
+    background-color: #3e3e40;
+    color: #ffffff;
+  }
+
+  /* Mobile navigation dark mode - explicit override */
+  .mobile-nav-blur {
+    background-color: rgba(28, 28, 30, 0.95) !important;
+    border-color: #2c2c2e !important;
+  }
+}
+
+/* Accent Color Overrides */
+:root[data-accent='purple'] {
+  --primary: #5856d6;
+  --ring: #5856d6;
+}
+
+:root[data-accent='green'] {
+  --primary: #34c759;
+  --ring: #34c759;
+}
+
+:root[data-accent='orange'] {
+  --primary: #ff9500;
+  --ring: #ff9500;
+}
+
+:root[data-accent='red'] {
+  --primary: #ff3b30;
+  --ring: #ff3b30;
+}
+
+:root[data-accent='gray'] {
+  --primary: #8e8e93;
+  --ring: #8e8e93;
+}
+
+:root[data-accent='blue'] {
+  --primary: #0071e3;
+  --ring: #0071e3;
+}
+
+/* Density Overrides */
+[data-density='compact'] {
+  --radius: 0.75rem;
+}
+
+/* Typography Utilities */
+.text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(135deg, #1d1d1f 0%, #434344 100%);
+}
+
+.text-gradient-primary {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 80%, white) 100%);
+}
+
+/* Apple-style Card with layered shadow */
+.card-apple {
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 2px 4px rgba(0, 0, 0, 0.04),
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    0 8px 16px rgba(0, 0, 0, 0.04);
+  border: none;
+  transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.card-apple:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.06),
+    0 8px 16px rgba(0, 0, 0, 0.08),
+    0 16px 32px rgba(0, 0, 0, 0.10),
+    0 32px 64px rgba(0, 0, 0, 0.06);
+}
+
+/* Matte card variant */
+.card-matte {
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.card-matte:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Dialogs must feel instant. The page-entry fade (--animate-fade-in) runs for 0.6s,
+   which on something the user just clicked to open reads as "the modal is loading
+   slowly" rather than as a transition. */
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-overlay-in {
+  animation: modal-overlay-in 0.14s ease-out forwards;
+}
+
+/* Hide scrollbars but keep scrolling (horizontal tab/pill strips). */
+.scrollbar-hide {
+  -ms-overflow-style: none;   /* IE/Edge */
+  scrollbar-width: none;      /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;              /* Chrome/Safari/WebKit */
+}
+
+/* Form Elements — default look for BARE inputs only. Wrapped in @layer base so any
+   Tailwind border/rounded/bg utility (border-0, rounded-2xl, etc.) overrides it;
+   unlayered, this rule was winning over utilities and drawing stray underlines. */
+@layer base {
+    input,
+    select,
+    textarea {
+        border: none;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        background: transparent;
+        transition: border-color 0.3s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-bottom-color: var(--primary);
+        box-shadow: none;
+    }
+}
+
+/* Mobile touch improvements */
+@media (max-width: 640px) {
+
+  button,
+  a,
+  select,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  * {
+    touch-action: manipulation;
+  }
+}
+
+/* ===== MOBILE NATIVE APP STYLES ===== */
+
+/* Safe area insets for notched devices */
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+}
+
+/* Utility classes for safe areas */
+.pt-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Mobile body styles for PWA */
+@media (max-width: 767px) {
+  .app-shell {
+    height: var(--app-viewport-height);
+    min-height: var(--app-viewport-height);
+    overflow: hidden;
+  }
+
+  .app-content-shell {
+    height: var(--app-viewport-height);
+    min-height: 0;
+  }
+
+  .app-main-scroll {
+    height: calc(var(--app-viewport-height) - var(--mobile-header-height));
+    padding-top: 1rem;
+    padding-bottom: calc(var(--mobile-tab-height) + 1rem);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-header {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    height: var(--mobile-header-height);
+    width: 100%;
+    flex-shrink: 0;
+    transform: translateZ(0);
+  }
+
+  .mobile-tab-bar {
+    height: var(--mobile-tab-height);
+    transform: translateZ(0);
+  }
+
+  html {
+    /* Prevent overscroll bounce on iOS */
+    overscroll-behavior: none;
+  }
+
+  body {
+    /* Enable momentum scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+    /* Disable pull-to-refresh in PWA */
+    overscroll-behavior-y: contain;
+  }
+
+  /* Native-like active states */
+  button:active,
+  a:active,
+  [role="button"]:active {
+    opacity: 0.7;
+    transform: scale(0.98);
+    transition: opacity 0.1s ease, transform 0.1s ease;
+  }
+
+  /* Remove focus outlines for touch, keep for keyboard */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Hide scrollbars on mobile for cleaner look */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Enable hardware acceleration for smooth animations */
+  .card-apple,
+  .card-matte,
+  .glass {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+}
+
+/* iOS-style navigation bar appearance */
+.mobile-nav-blur {
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  background-color: var(--nav-bg) !important;
+  border-color: var(--nav-border) !important;
+}
+
+/* Native-like list items */
+.list-item-native {
+  position: relative;
+  padding: 12px 16px;
+  background: white;
+  transition: background-color 0.15s ease;
+}
+
+.list-item-native:active {
+  background-color: #e5e5ea;
+}
+
+.list-item-native::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 0;
+  bottom: 0;
+  height: 0.5px;
+  background-color: #c6c6c8;
+}
+
+.list-item-native:last-child::after {
+  display: none;
+}
+
+/* iOS-style section headers */
+.section-header-ios {
+  font-size: 13px;
+  font-weight: 400;
+  color: #86868b;
+  text-transform: uppercase;
+  letter-spacing: -0.08px;
+  padding: 8px 16px 6px;
+}
+
+/* iOS-style grouped container */
+.grouped-container {
+  background: #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 16px;
+}
+
+/* Pull-to-refresh indicator style */
+.ptr-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  color: #86868b;
+}
+
+/* Native switch style */
+.native-switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 31px;
+  background-color: #e9e9eb;
+  transition: background-color 0.25s ease;
+  cursor: pointer;
+}
+
+.native-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 27px;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s ease;
+}
+
+.native-switch.active {
+  background-color: #34c759;
+}
+
+.native-switch.active::after {
+  transform: translateX(20px);
+}
+
+/* iOS-style action sheet animation */
+@keyframes slide-up-sheet {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.action-sheet {
+  animation: slide-up-sheet 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* iOS-style modal animation */
+@keyframes zoom-in-modal {
+  from {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-ios {
+  animation: zoom-in-modal 0.2s ease-out;
+}
+
+/* Haptic feedback indicator (visual) */
+.haptic-light::after {
+  content: '';
+  animation: haptic-pulse 0.1s ease-out;
+}
+
+@keyframes haptic-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0.97);
+  }
+}
+
+/* Large title style for iOS */
+.large-title {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.37px;
+  line-height: 41px;
+}
+
+/* Inline title (navigation bar) */
+.inline-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.41px;
+  line-height: 22px;
+}
+
+/* Search bar iOS style */
+.search-bar-ios {
+  background-color: rgba(118, 118, 128, 0.12);
+  border-radius: 10px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-bar-ios input {
+  background: transparent !important;
+  border: none !important;
+  font-size: 17px;
+  color: #1d1d1f;
+  padding: 0 !important;
+  margin: 0;
+}
+
+.search-bar-ios input::placeholder {
+  color: #8e8e93;
+}
+
+/* Segmented control iOS style */
+.segmented-control {
+  display: flex;
+  background-color: rgba(118, 118, 128, 0.12);
+  border-radius: 8.91px;
+  padding: 2px;
+}
+
+.segmented-control-item {
+  flex: 1;
+  padding: 7px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1d1d1f;
+  border-radius: 6.93px;
+  transition: all 0.2s ease;
+}
+
+.segmented-control-item.active {
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Badge notification style */
+.badge-notification {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background-color: #ff3b30;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop-only utilities */
+@media (min-width: 768px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+/* Mobile-only utilities */
+@media (max-width: 767px) {
+  .desktop-only {
+    display: none !important;
+  }
+
+  /* Adjust card padding for mobile */
+  .card-apple,
+  .card-matte {
+    border-radius: 12px;
+  }
+
+  /* Full-width mobile cards */
+  .card-full-mobile {
+    margin-left: -16px;
+    margin-right: -16px;
+    border-radius: 0;
+  }
+}
+
+/* ===== LOADING SPINNER ===== */
+.loading-spinner {
+  border: 3px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Literal-CSS layouts for the inventory dialogs. These live here (not as Tailwind
+   arbitrary utilities) because Vercel's oxide scanner intermittently drops
+   arbitrary classes from the very large inventory/page.tsx — see the @source note
+   above. Literal CSS is never scanned, so it always ships. */
+.nc-row-grid {                 /* Normalize-connectors row */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+@media (min-width: 640px) {
+  .nc-row-grid {
+    grid-template-columns: 1.4fr 1fr 2.6rem 1fr 2.6rem 0.9fr;
+  }
+}
+.designer-grid {               /* Label designer: controls | preview */
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .designer-grid {
+    grid-template-columns: 1fr 340px;
+  }
+}
+/* Inventory filters: 2-up grid on phones (compact, fewer stacked rows), flex row on ≥sm. */
+.filter-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  align-items: center;
+}
+@media (min-width: 640px) {
+  .filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+/* On phones the filters live behind a "Filters" toggle so they don't eat vertical space.
+   On ≥sm they're always shown and the toggle is hidden. */
+.filter-toggle { display: inline-flex; }
+.filter-collapse { overflow: hidden; transition: max-height .25s ease, opacity .2s ease; }
+@media (max-width: 639px) {
+  .filter-collapse[data-open="false"] { max-height: 0; opacity: 0; margin: 0; }
+  .filter-collapse[data-open="true"]  { max-height: 40rem; opacity: 1; }
+}
+@media (min-width: 640px) {
+  .filter-toggle { display: none; }
+  .filter-collapse { max-height: none !important; opacity: 1 !important; }
+}
+
