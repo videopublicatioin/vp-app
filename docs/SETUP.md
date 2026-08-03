@@ -84,6 +84,13 @@ Verify: **Table Editor** should now list `assignment_segments`, `assignments`,
 `planner_draft_assignments`, `push_tokens`, `shoots`, `transactions`,
 `user_sessions`, `users`.
 
+> **Worth knowing:** `schema.sql` was reconstructed from the application code —
+> every column the app reads or writes, with the types the code implies — rather
+> than dumped from an existing database. It is complete for a fresh install, but
+> if you hit a type or default that doesn't match what a screen expects, the
+> mismatch is here and not in the app. `src/lib/storage.ts` is the reference for
+> what each column really holds.
+
 ### 3.3 Turn on authentication
 
 **Authentication → Providers**:

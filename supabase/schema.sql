@@ -597,6 +597,12 @@ revoke all on function public.merge_users(text, text) from public;
 --
 -- Test every change with a real non-admin account before shipping. A too-tight
 -- policy fails silently — supabase-js returns an empty array, not an error.
+--
+-- One known consequence of these policies: storage.resetData() (the "wipe
+-- everything" helper) cannot fully succeed from the browser. Logs are
+-- append-only and notifications are own-row-delete only, so those two deletes
+-- are refused. Equipment and transactions clear normally for an admin. If you
+-- want a true reset, do it from the SQL editor with truncate.
 -- ============================================================================
 
 -- Helper: "is the caller a signed-in, ACTIVE user of this app?"
@@ -866,8 +872,17 @@ drop policy if exists notifications_delete_own on public.notifications;
 create policy notifications_delete_own on public.notifications
     for delete to authenticated using (auth.uid() = user_id);
 
--- Inserts are performed server-side (service role) when the app notifies
--- someone else, so no insert policy is granted to authenticated users.
+-- Insert has to be open to any active user, not just own-row: the app notifies
+-- OTHER people from the browser (storage.addNotification, e.g. when publishing
+-- crew assignments), so a `auth.uid() = user_id` check here would break it.
+--
+-- Consequence to be aware of: a signed-in user could hand-craft a notification
+-- addressed to a colleague. Low impact — it writes a feed row, nothing more —
+-- but if that matters to you, move addNotification() behind a service-role API
+-- route under /api and drop this policy.
+drop policy if exists notifications_insert_active on public.notifications;
+create policy notifications_insert_active on public.notifications
+    for insert to authenticated with check (public.is_active_user());
 
 
 -- ---- user_sessions: own devices only ---------------------------------------
